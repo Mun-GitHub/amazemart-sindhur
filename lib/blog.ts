@@ -45,7 +45,15 @@ export function formatPostDate(iso: string | undefined, locale: string): string 
   }).format(d);
 }
 
-/** "Creator / Credit" caption from an asset's user-defined fields; "" when neither is set. */
+/** Descriptive caption from an asset's user-defined fields; "" when not set. */
+export function formatImageCaption(
+  image: { user_defined_fields?: Record<string, any> | null } | null | undefined
+): string {
+  const v = image?.user_defined_fields?.embed_test_caption;
+  return typeof v === "string" ? v.trim() : "";
+}
+
+/** "Creator / Credit" line from an asset's user-defined fields; "" when neither is set. */
 export function formatImageCredit(
   image: { user_defined_fields?: Record<string, any> | null } | null | undefined
 ): string {

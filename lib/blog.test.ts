@@ -7,6 +7,7 @@ import {
   prepareBlogList,
   formatPostDate,
   formatImageCredit,
+  formatImageCaption,
 } from "./blog.ts";
 
 const post = (over: Record<string, unknown>) =>
@@ -63,4 +64,13 @@ test("formatImageCredit joins creator and credit, tolerating missing parts", () 
   assert.equal(formatImageCredit(img(null)), "");
   assert.equal(formatImageCredit(null), "");
   assert.equal(formatImageCredit(undefined), "");
+});
+
+test("formatImageCaption returns the trimmed caption or empty string", () => {
+  const img = (u: unknown) => ({ user_defined_fields: u as any });
+  assert.equal(formatImageCaption(img({ embed_test_caption: "  Bumrah celebrates.  " })), "Bumrah celebrates.");
+  assert.equal(formatImageCaption(img({ embed_test_caption: "" })), "");
+  assert.equal(formatImageCaption(img({ embed_test_caption: 5 })), "");
+  assert.equal(formatImageCaption(img(null)), "");
+  assert.equal(formatImageCaption(undefined), "");
 });

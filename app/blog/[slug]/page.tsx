@@ -7,7 +7,7 @@ import Link from "next/link";
 import { getBlogPostBySlug } from "@/lib/contentstack";
 import { fixImageUrl } from "@/lib/utils";
 import { BlogPost } from "@/lib/types";
-import { getPostDate, formatPostDate, formatImageCredit } from "@/lib/blog";
+import { getPostDate, formatPostDate, formatImageCredit, formatImageCaption } from "@/lib/blog";
 import { getBlogMessages } from "@/lib/i18n/blog";
 import { useHeader } from "../../components/HeaderProvider";
 import AuthorBadge, { firstAuthor } from "../../components/blog/AuthorBadge";
@@ -73,6 +73,7 @@ export default function BlogPostPage() {
 
   const date = formatPostDate(getPostDate(post), locale);
   const author = firstAuthor(post.author);
+  const imageCaption = formatImageCaption(post.featured_image);
   const imageCredit = formatImageCredit(post.featured_image);
   const related = (post.related_post || []).filter((p) => p && p.url);
 
@@ -101,8 +102,11 @@ export default function BlogPostPage() {
               sizes="(max-width: 768px) 100vw, 768px"
             />
           </div>
-          {imageCredit && (
-            <figcaption className="mt-2 text-xs text-gray-500">{imageCredit}</figcaption>
+          {(imageCaption || imageCredit) && (
+            <figcaption className="mt-2 text-sm text-gray-600">
+              {imageCaption && <span className="block">{imageCaption}</span>}
+              {imageCredit && <em className="block text-xs text-gray-500">{imageCredit}</em>}
+            </figcaption>
           )}
           </figure>
         )}
