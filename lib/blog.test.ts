@@ -6,6 +6,7 @@ import {
   getPostDate,
   prepareBlogList,
   formatPostDate,
+  formatImageCredit,
 } from "./blog.ts";
 
 const post = (over: Record<string, unknown>) =>
@@ -49,4 +50,17 @@ test("formatPostDate formats by locale and tolerates missing input", () => {
   assert.equal(formatPostDate("2024-03-11T09:50:14.470Z", "en-us"), "March 11, 2024");
   assert.equal(formatPostDate(undefined, "en-us"), "");
   assert.equal(formatPostDate("not-a-date", "en-us"), "");
+});
+
+test("formatImageCredit joins creator and credit, tolerating missing parts", () => {
+  const img = (u: unknown) => ({ user_defined_fields: u as any });
+  assert.equal(
+    formatImageCredit(img({ embed_test_creator: "Matt Roberts-ICC", embed_test_credit: "ICC via Getty Images" })),
+    "Matt Roberts-ICC / ICC via Getty Images"
+  );
+  assert.equal(formatImageCredit(img({ embed_test_credit: "ICC via Getty Images" })), "ICC via Getty Images");
+  assert.equal(formatImageCredit(img({ embed_test_creator: " A ", embed_test_credit: "" })), "A");
+  assert.equal(formatImageCredit(img(null)), "");
+  assert.equal(formatImageCredit(null), "");
+  assert.equal(formatImageCredit(undefined), "");
 });

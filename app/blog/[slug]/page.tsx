@@ -7,7 +7,7 @@ import Link from "next/link";
 import { getBlogPostBySlug } from "@/lib/contentstack";
 import { fixImageUrl } from "@/lib/utils";
 import { BlogPost } from "@/lib/types";
-import { getPostDate, formatPostDate } from "@/lib/blog";
+import { getPostDate, formatPostDate, formatImageCredit } from "@/lib/blog";
 import { getBlogMessages } from "@/lib/i18n/blog";
 import { useHeader } from "../../components/HeaderProvider";
 import AuthorBadge, { firstAuthor } from "../../components/blog/AuthorBadge";
@@ -73,6 +73,7 @@ export default function BlogPostPage() {
 
   const date = formatPostDate(getPostDate(post), locale);
   const author = firstAuthor(post.author);
+  const imageCredit = formatImageCredit(post.featured_image);
   const related = (post.related_post || []).filter((p) => p && p.url);
 
   return (
@@ -89,7 +90,8 @@ export default function BlogPostPage() {
         </div>
 
         {post.featured_image?.url && (
-          <div className="relative mt-8 h-72 md:h-96 rounded-2xl overflow-hidden bg-gray-200">
+          <figure className="mt-8">
+          <div className="relative h-72 md:h-96 rounded-2xl overflow-hidden bg-gray-200">
             <Image
               src={fixImageUrl(`${post.featured_image.url}?environment=${process.env.NEXT_PUBLIC_CONTENTSTACK_ENVIRONMENT}`)}
               alt={post.title}
@@ -99,6 +101,10 @@ export default function BlogPostPage() {
               sizes="(max-width: 768px) 100vw, 768px"
             />
           </div>
+          {imageCredit && (
+            <figcaption className="mt-2 text-xs text-gray-500">{imageCredit}</figcaption>
+          )}
+          </figure>
         )}
 
         <div className="mt-8">

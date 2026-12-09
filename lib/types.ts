@@ -22,6 +22,7 @@ export interface File {
   title: string;
   _metadata?: object;
   publish_details: PublishDetails;
+  user_defined_fields?: Record<string, any> | null;
   $: any;
 }
 export interface Link {

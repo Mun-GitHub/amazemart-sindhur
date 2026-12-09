@@ -44,3 +44,14 @@ export function formatPostDate(iso: string | undefined, locale: string): string 
     timeZone: "UTC",
   }).format(d);
 }
+
+/** "Creator / Credit" caption from an asset's user-defined fields; "" when neither is set. */
+export function formatImageCredit(
+  image: { user_defined_fields?: Record<string, any> | null } | null | undefined
+): string {
+  const udf = image?.user_defined_fields;
+  const clean = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  return [clean(udf?.embed_test_creator), clean(udf?.embed_test_credit)]
+    .filter(Boolean)
+    .join(" / ");
+}

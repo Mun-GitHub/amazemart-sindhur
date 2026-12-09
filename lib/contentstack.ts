@@ -278,7 +278,7 @@ export async function getBlogPostBySlug(slug: string, locale: string = 'en-us'):
     const result = await fetchViaProxy(
       'blog_post',
       locale,
-      `&include[]=author&include[]=related_post&query=${query}`
+      `&include[]=author&include[]=related_post&asset_fields[]=user_defined_fields&query=${query}`
     );
     const post: BlogPost | undefined = result.entries?.[0];
     if (!post) return null;
