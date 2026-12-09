@@ -23,7 +23,7 @@
     "@contentstack/live-preview-utils": "^3.4.0",
     "@contentstack/utils": "^1.9.1",
     "@timbenniks/contentstack-endpoints": "^1.0.14",
-    "dompurify": "^3.2.6",
+    "dompurify": "^3.5.1",
     "next": "15.5.29",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
