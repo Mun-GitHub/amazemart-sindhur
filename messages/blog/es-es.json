@@ -1,0 +1,14 @@
+{
+  "blog": "Blog",
+  "loading": "Cargando artículos...",
+  "noPosts": "Aún no hay artículos",
+  "noPostsDescription": "Vuelve pronto para ver nuevos artículos.",
+  "by": "Por",
+  "latestPost": "Último artículo",
+  "readMore": "Leer más",
+  "postNotFound": "Artículo no encontrado",
+  "postNotFoundDescription": "El artículo que buscas no existe.",
+  "backToBlog": "Volver al blog",
+  "aboutTheAuthor": "Sobre el autor",
+  "relatedPosts": "Artículos relacionados"
+}
