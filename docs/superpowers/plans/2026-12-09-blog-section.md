@@ -43,7 +43,7 @@
 ### Task 1: Types, pure helpers and tests
 
 **Files:**
-- Modify: `package.json`, `lib/types.ts`
+- Modify: `package.json`, `tsconfig.json`, `lib/types.ts`
 - Create: `lib/blog.ts`, `lib/blog.test.ts`
 
 **Interfaces:**
@@ -65,7 +65,13 @@ Edit `package.json` scripts, adding after `"lint": "next lint"`:
 
 ```json
     "lint": "next lint",
-    "test": "node --test lib/"
+    "test": "node --test \"lib/**/*.test.ts\""
+```
+
+Edit `tsconfig.json` `compilerOptions`, adding (the test file imports `./blog.ts` with its extension, which Node's type stripping requires; `noEmit` is already true so this is allowed):
+
+```json
+    "allowImportingTsExtensions": true,
 ```
 
 - [ ] **Step 2: Add types to the end of `lib/types.ts`**
@@ -225,7 +231,7 @@ Expected: PASS, 5 tests.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add package.json package-lock.json lib/types.ts lib/blog.ts lib/blog.test.ts
+git add package.json package-lock.json tsconfig.json lib/types.ts lib/blog.ts lib/blog.test.ts
 git commit -m "feat(blog): add blog types and pure helpers with tests
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
