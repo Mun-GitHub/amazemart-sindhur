@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { fixImageUrl } from "@/lib/utils";
@@ -5,6 +7,7 @@ import { BlogPost } from "@/lib/types";
 import { slugFromUrl, getPostDate, formatPostDate } from "@/lib/blog";
 import { getBlogMessages } from "@/lib/i18n/blog";
 import AuthorBadge from "./AuthorBadge";
+import { useImageAccess } from "./useImageAccess";
 
 interface BlogCardProps {
   post: BlogPost;
@@ -15,6 +18,7 @@ interface BlogCardProps {
 export default function BlogCard({ post, locale, showAuthor = true }: BlogCardProps) {
   const t = getBlogMessages(locale);
   const date = formatPostDate(getPostDate(post), locale);
+  const imageAccess = useImageAccess(post.featured_image?.url);
 
   return (
     <Link
@@ -22,7 +26,7 @@ export default function BlogCard({ post, locale, showAuthor = true }: BlogCardPr
       className="group bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 flex flex-col"
     >
       <div className="relative h-56 bg-gray-200 overflow-hidden">
-        {post.featured_image?.url ? (
+        {post.featured_image?.url && imageAccess === "ok" ? (
           <Image
             src={fixImageUrl(`${post.featured_image.url}?environment=${process.env.NEXT_PUBLIC_CONTENTSTACK_ENVIRONMENT}`)}
             alt={post.title}

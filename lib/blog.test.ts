@@ -9,6 +9,7 @@ import {
   formatImageCredit,
   formatImageCaption,
 } from "./blog.ts";
+import { isAllowedImageUrl } from "./imageHosts.ts";
 
 const post = (over: Record<string, unknown>) =>
   ({ uid: "u", title: "t", url: "/blog/t", locale: "en-us", ...over }) as any;
@@ -73,4 +74,18 @@ test("formatImageCaption returns the trimmed caption or empty string", () => {
   assert.equal(formatImageCaption(img({ embed_test_caption: 5 })), "");
   assert.equal(formatImageCaption(img(null)), "");
   assert.equal(formatImageCaption(undefined), "");
+});
+
+test("isAllowedImageUrl only allows https URLs on known image hosts", () => {
+  const ok = "https://dev9-images.csnonprod.com/v3/assets/a/b/c.jpg";
+  assert.equal(isAllowedImageUrl(ok), true);
+  assert.equal(isAllowedImageUrl("https://eu-images.contentstack.com/v3/assets/x.jpg"), true);
+  assert.equal(isAllowedImageUrl("http://dev9-images.csnonprod.com/x.jpg"), false);
+  assert.equal(isAllowedImageUrl("https://evil.example.com/x.jpg"), false);
+  assert.equal(isAllowedImageUrl("https://images.contentstack.io.evil.com/x.jpg"), false);
+  assert.equal(isAllowedImageUrl("https://user:pw@dev9-images.csnonprod.com/x.jpg"), false);
+  assert.equal(isAllowedImageUrl("http://169.254.169.254/latest"), false);
+  assert.equal(isAllowedImageUrl("not a url"), false);
+  assert.equal(isAllowedImageUrl("https://cdn.mine.com/x.jpg", "cdn.mine.com"), true);
+  assert.equal(isAllowedImageUrl(ok, "cdn.mine.com"), false);
 });

@@ -13,6 +13,7 @@ import { useHeader } from "../../components/HeaderProvider";
 import AuthorBadge, { firstAuthor } from "../../components/blog/AuthorBadge";
 import BlogCard from "../../components/blog/BlogCard";
 import JsonRteBody from "../../components/blog/JsonRteBody";
+import { useImageAccess } from "../../components/blog/useImageAccess";
 
 export default function BlogPostPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -20,6 +21,8 @@ export default function BlogPostPage() {
   const [loading, setLoading] = useState(true);
   const { locale } = useHeader();
   const t = getBlogMessages(locale);
+  const heroAccess = useImageAccess(post?.featured_image?.url);
+  const authorPicAccess = useImageAccess(firstAuthor(post?.author)?.picture?.url);
 
   useEffect(() => {
     async function load() {
@@ -92,22 +95,26 @@ export default function BlogPostPage() {
 
         {post.featured_image?.url && (
           <figure className="mt-8">
-          <div className="relative h-72 md:h-96 rounded-2xl overflow-hidden bg-gray-200">
-            <Image
-              src={fixImageUrl(`${post.featured_image.url}?environment=${process.env.NEXT_PUBLIC_CONTENTSTACK_ENVIRONMENT}`)}
-              alt={post.title}
-              fill
-              priority
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 768px"
-            />
-          </div>
-          {(imageCaption || imageCredit) && (
-            <figcaption className="mt-2 text-[10px] font-light text-gray-600">
-              {imageCaption && <span className="block">{imageCaption}</span>}
-              {imageCredit && <em className="block text-[10px] font-light text-gray-500">{imageCredit}</em>}
-            </figcaption>
-          )}
+            <div className="relative h-72 md:h-96 rounded-2xl overflow-hidden bg-gray-200">
+              {heroAccess === "ok" ? (
+                <Image
+                  src={fixImageUrl(`${post.featured_image.url}?environment=${process.env.NEXT_PUBLIC_CONTENTSTACK_ENVIRONMENT}`)}
+                  alt={post.title}
+                  fill
+                  priority
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, 768px"
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-purple-500 to-indigo-600" />
+              )}
+            </div>
+            {heroAccess === "ok" && (imageCaption || imageCredit) && (
+              <figcaption className="mt-2 text-[10px] font-light text-gray-600">
+                {imageCaption && <span className="block">{imageCaption}</span>}
+                {imageCredit && <em className="block text-[10px] font-light text-gray-500">{imageCredit}</em>}
+              </figcaption>
+            )}
           </figure>
         )}
 
@@ -117,7 +124,7 @@ export default function BlogPostPage() {
 
         {author?.title && (
           <section className="mt-12 p-6 bg-white rounded-2xl shadow flex gap-4 items-start">
-            {author.picture?.url && (
+            {author.picture?.url && authorPicAccess === "ok" && (
               <Image
                 src={fixImageUrl(`${author.picture.url}?environment=${process.env.NEXT_PUBLIC_CONTENTSTACK_ENVIRONMENT}`)}
                 alt={author.title}

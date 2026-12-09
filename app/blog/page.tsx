@@ -11,12 +11,14 @@ import { getBlogMessages } from "@/lib/i18n/blog";
 import { useHeader } from "../components/HeaderProvider";
 import BlogCard from "../components/blog/BlogCard";
 import AuthorBadge from "../components/blog/AuthorBadge";
+import { useImageAccess } from "../components/blog/useImageAccess";
 
 export default function BlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
   const { locale } = useHeader();
   const t = getBlogMessages(locale);
+  const featuredImageAccess = useImageAccess(posts[0]?.featured_image?.url);
 
   useEffect(() => {
     async function load() {
@@ -65,7 +67,7 @@ export default function BlogPage() {
           className="group grid md:grid-cols-2 bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300 mb-10"
         >
           <div className="relative h-64 md:h-80 bg-gray-200">
-            {featured.featured_image?.url ? (
+            {featured.featured_image?.url && featuredImageAccess === "ok" ? (
               <Image
                 src={fixImageUrl(`${featured.featured_image.url}?environment=${process.env.NEXT_PUBLIC_CONTENTSTACK_ENVIRONMENT}`)}
                 alt={featured.title}
