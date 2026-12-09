@@ -7,17 +7,20 @@ import ContentstackLivePreview, { IStackSdk } from "@contentstack/live-preview-u
 // helper functions from private package to retrieve Contentstack endpoints in a convenient way
 import { getContentstackEndpoints, getRegionForString } from "@timbenniks/contentstack-endpoints";
 
+import { prepareBlogList, urlCandidatesForSlug } from "./blog";
+import type { BlogPost } from "./types";
+
 // Helper function to fetch data via proxy
-async function fetchViaProxy(contentType: string, locale: string = 'en-us') {
+async function fetchViaProxy(contentType: string, locale: string = 'en-us', extraQuery: string = '') {
   const baseUrl = process.env.NODE_ENV === 'development' 
     ? '' // Relative URL for development
     : process.env.NEXT_PUBLIC_APP_URL || 'https://your-domain.com'; // Absolute URL for production
   
   const environment = encodeURIComponent(process.env.NEXT_PUBLIC_CONTENTSTACK_ENVIRONMENT || 'dev');
-  const response = await fetch(`${baseUrl}/api/contentstack/content_types/${contentType}/entries?environment=${environment}&locale=${locale}&include_fallback=true`, {
+  const response = await fetch(`${baseUrl}/api/contentstack/content_types/${contentType}/entries?environment=${environment}&locale=${locale}&include_fallback=true${extraQuery}`, {
     headers: { api_version: '3.1' },
   });
-  
+
   if (!response.ok) {
     throw new Error(`Failed to fetch ${contentType} data: ${response.status}`);
   }
@@ -254,5 +257,38 @@ export async function getProductsByCategory(category: string, locale: string = '
   } catch (error) {
     console.error('Error fetching products by category:', error);
     return [];
+  }
+}
+
+// Fetch all non-archived blog posts, newest first
+export async function getBlogPosts(locale: string = 'en-us'): Promise<BlogPost[]> {
+  try {
+    const result = await fetchViaProxy('blog_post', locale, '&include[]=author');
+    return prepareBlogList(result.entries || []);
+  } catch (error) {
+    console.error('Error fetching blog posts via proxy:', error);
+    return [];
+  }
+}
+
+// Fetch a single blog post by its URL slug (e.g. "my-post")
+export async function getBlogPostBySlug(slug: string, locale: string = 'en-us'): Promise<BlogPost | null> {
+  try {
+    const query = encodeURIComponent(JSON.stringify({ url: { $in: urlCandidatesForSlug(slug) } }));
+    const result = await fetchViaProxy(
+      'blog_post',
+      locale,
+      `&include[]=author&include[]=related_post&query=${query}`
+    );
+    const post: BlogPost | undefined = result.entries?.[0];
+    if (!post) return null;
+    // Related posts must not point back to archived entries
+    if (post.related_post) {
+      post.related_post = post.related_post.filter((p) => p && !p.is_archived);
+    }
+    return post;
+  } catch (error) {
+    console.error('Error fetching blog post by slug:', error);
+    return null;
   }
 }
