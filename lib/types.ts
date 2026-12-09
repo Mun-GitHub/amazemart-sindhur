@@ -252,3 +252,33 @@ export interface GalleryListResponse {
   entries: GalleryEntry[];
   count: number;
 }
+
+export interface Author {
+  uid: string;
+  title: string;
+  picture?: File | null;
+  bio?: string;
+}
+
+/** Contentstack JSON RTE document (shape is opaque to the app; jsonToHTML consumes it). */
+export type JsonRteDoc = Record<string, any>;
+
+export interface BlogPost {
+  uid: string;
+  title: string;
+  url: string;
+  locale: string;
+  author?: Author | Author[] | null;
+  date?: string | null;
+  featured_image?: File | null;
+  body?: JsonRteDoc | string | null;
+  related_post?: BlogPost[] | null;
+  is_archived?: boolean;
+  seo?: {
+    title?: string;
+    description?: string;
+    [key: string]: any;
+  } | null;
+  publish_details?: PublishDetails;
+  _version?: number;
+}
