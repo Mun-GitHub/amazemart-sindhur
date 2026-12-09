@@ -103,9 +103,9 @@ export default function BlogPostPage() {
             />
           </div>
           {(imageCaption || imageCredit) && (
-            <figcaption className="mt-2 text-xs text-gray-600">
+            <figcaption className="mt-2 text-[10px] font-light text-gray-600">
               {imageCaption && <span className="block">{imageCaption}</span>}
-              {imageCredit && <em className="block text-[11px] text-gray-500">{imageCredit}</em>}
+              {imageCredit && <em className="block text-[10px] font-light text-gray-500">{imageCredit}</em>}
             </figcaption>
           )}
           </figure>
