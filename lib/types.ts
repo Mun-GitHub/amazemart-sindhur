@@ -275,8 +275,8 @@ export interface BlogPost {
   related_post?: BlogPost[] | null;
   is_archived?: boolean;
   seo?: {
-    title?: string;
-    description?: string;
+    meta_title?: string;
+    meta_description?: string;
     [key: string]: any;
   } | null;
   publish_details?: PublishDetails;

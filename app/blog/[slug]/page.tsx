@@ -33,8 +33,8 @@ export default function BlogPostPage() {
   // SEO: title and meta description from the `seo` global field
   useEffect(() => {
     if (!post) return;
-    document.title = post.seo?.title || post.title;
-    const description = post.seo?.description;
+    document.title = post.seo?.meta_title || post.title;
+    const description = post.seo?.meta_description;
     if (description) {
       let meta = document.querySelector('meta[name="description"]');
       if (!meta) {
